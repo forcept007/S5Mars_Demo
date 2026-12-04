@@ -6,5 +6,4 @@ pyyaml
 matplotlib>=3.11.2
 pandas
 gradio>=6.0
-# 1.46 made get_logger() args keyword-only; fastapi 0.165 (used by gradio) still passes them positionally -> HTTP 500 on startup
 opentelemetry-api<1.46
