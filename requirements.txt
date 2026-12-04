@@ -1,13 +1,10 @@
-ipykernel>=7.3.0
-jupyterlab>=4.6.3
-pandas
-pyarrow==18
-python-dotenv>=1.2.3
-tensorflow==2.21.0
 torch==2.13.0
-torchvision
-pyyaml
-tensorboard
-matplotlib>=3.11.2
+torchvision==0.28.0
+numpy
 pillow>=12.3.0
+pyyaml
+matplotlib>=3.11.2
+pandas
 gradio>=6.0
+# 1.46 made get_logger() args keyword-only; fastapi 0.165 (used by gradio) still passes them positionally -> HTTP 500 on startup
+opentelemetry-api<1.46

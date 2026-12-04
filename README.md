@@ -18,4 +18,3 @@ The DINOv2 model downloads its code from GitHub the first time it runs, so the f
 
 To create cached segmentation for quick demo (aprox. 10min on cpu)
 `python -m demo.precompute`
-
