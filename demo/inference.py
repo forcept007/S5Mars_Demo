@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import threading
 import time
 import zlib
 from collections import OrderedDict
@@ -130,6 +131,9 @@ class Predictor:
         self.device = pick_device(device)
         self.max_models = max_models or (3 if self.device.type == "cuda" else 2)
         self.loaded = OrderedDict()  # name -> (model, mean, std), least recently used first
+        # Gradio runs event handlers in parallel worker threads (several fire at once on page load).
+        # MPS (and model loading in general) is not thread-safe: concurrent use segfaults or hangs the server.
+        self.lock = threading.Lock()
 
     def _build(self, entry):
         if not entry.available:
@@ -163,8 +167,12 @@ class Predictor:
                 torch.cuda.empty_cache()
         return self.loaded[name]
 
-    @torch.no_grad()
     def run(self, name, images):
+        with self.lock:
+            return self._run(name, images)
+
+    @torch.no_grad()
+    def _run(self, name, images):
         # images: list of HxWx3 uint8 arrays of the same size -> list of Prediction
         model, mean, std = self.get(name)
         start = time.perf_counter()
