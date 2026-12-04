@@ -1,0 +1,86 @@
+# Models offered in the demo. Paths are relative to the repo root.
+# A missing checkpoint is shown as a PLACEHOLDER (random-weight ResNet-50 DeepLabV3+) so the UI still works.
+# Any other .pth found under `checkpoint_dirs` is added automatically (runs/<run>/best.pth, demo/checkpoints/*.pth).
+checkpoint_dirs: [demo/checkpoints, runs]
+
+models:
+  lovasz_dinov2_vits14_short:
+    label: DINOv2 ViT-S + Lovász
+    checkpoint: demo/checkpoints/lovasz_dinov2_vits14_short.pth
+    metrics: results/lovasz_dinov2_vits14_short/test/metrics.json
+    note: "Method 4 (branch lovasz-dinov2): DINOv2 ViT-S/14 fine-tuned 40k with cross-entropy + Lovász-softmax (an IoU surrogate that weights every class equally). Best test mIoU so far, biggest gains on rock and hole."
+  dinov2_vitb14_short:
+    label: DINOv2 ViT-B/14
+    checkpoint: demo/checkpoints/dinov2_vitb14_short.pth
+    metrics: results/dinov2_vitb14_short/test/metrics.json
+    note: Self-supervised DINOv2 ViT-B/14 encoder fine-tuned with the DeepLabV3+ head (best model).
+  baseline_r50_full_1xHeadLR:
+    label: ResNet-50 full schedule
+    checkpoint: demo/checkpoints/baseline_r50_full_1xHeadLR.pth
+    metrics: results/baseline_r50_full_1xHeadLR/test/metrics.json
+    note: Supervised ResNet-50 baseline trained for the full 150k iterations with 1x head LR.
+  ssl_v4_student:
+    label: SSL v4 student
+    checkpoint: demo/checkpoints/ssl_v4_last.pth   # last.pth holds student + teacher; student at 40k = student_best
+    key: student
+    metrics: results/MS-24_ssl/v4_unsup_all_gt/eval/student_best/test/metrics.json
+    note: Teacher-student SSL with SAM-Mix; labeled pixels keep the ground truth as target.
+  ssl_v4_teacher_last:
+    label: SSL v4 teacher
+    checkpoint: demo/checkpoints/ssl_v4_last.pth
+    key: teacher
+    metrics: results/MS-24_ssl/v4_unsup_all_gt/eval/teacher_last/test/metrics.json
+    note: The EMA teacher of SSL v4 at step 40k (it produces the pseudo-labels during training).
+  baseline_r50_short:
+    label: ResNet-50 short (10x head LR)
+    checkpoint: demo/checkpoints/baseline_r50_short.pth
+    metrics: results/baseline_r50_short/test/metrics.json
+    note: First baseline, 40k iterations with a 10x head learning rate.
+  baseline_r50_short_1xHeadLR:
+    label: ResNet-50 short (1x head LR)
+    checkpoint: demo/checkpoints/baseline_r50_short_1xHeadLR.pth
+    metrics: results/baseline_r50_short_1xHeadLR/test/metrics.json
+    note: Same 40k schedule with a 1x head learning rate (B1 reference for the ablations).
+  abl_os8_short:
+    label: "Ablation: output stride 8"
+    checkpoint: demo/checkpoints/abl_os8_short.pth
+    metrics: results/abl_os8_short/test/metrics.json
+    note: B1 with output stride 8 instead of 16.
+  abl_marsnorm_short:
+    label: "Ablation: Mars normalization"
+    checkpoint: demo/checkpoints/abl_marsnorm_short.pth
+    metrics: results/abl_marsnorm_short/test/metrics.json
+    note: B1 normalized with S5Mars RGB statistics instead of ImageNet.
+  abl_noscale_short:
+    label: "Ablation: no random rescale"
+    checkpoint: demo/checkpoints/abl_noscale_short.pth
+    metrics: results/abl_noscale_short/test/metrics.json
+    note: B1 without random rescale augmentation.
+
+# Models listed first in the dropdowns; the first one is the default on every tab (Compare's model B is the second).
+headline: [lovasz_dinov2_vits14_short, ssl_v4_student, baseline_r50_full_1xHeadLR, dinov2_vitb14_short]
+
+# Order for the "Project Story" slider.
+evolution:
+  - baseline_r50_short
+  - baseline_r50_short_1xHeadLR
+  - abl_os8_short
+  - abl_marsnorm_short
+  - abl_noscale_short
+  - baseline_r50_full_1xHeadLR
+  - ssl_v4_student
+  - dinov2_vitb14_short
+  - lovasz_dinov2_vits14_short
+
+# Model whose test confusion matrix decides how often each class shows up in the quiz.
+quiz_model: lovasz_dinov2_vits14_short
+
+# Hand-picked "Beat the Model" patches, shown in this order (1024 center crop, 160 px box at x, y).
+# The answer and options come from the ground truth and the quiz model's confusion matrix.
+# Leave empty to fall back to the random, confusion-weighted quiz.
+quiz_questions:
+  - {id: easy/0313MR0012860670300069E01_DXXX, x: 240, y: 480}   # soil in a rock's shadow
+  - {id: hard/0748MR0032220000403523E01_DXXX, x: 480, y: 720}   # sand dune below bedrock
+  - {id: easy/0079MR0005910420104002E01_DXXX, x: 640, y: 240}   # blurry rock (model says bedrock)
+  - {id: hard/0631MR0026080360401666E01_DXXX, x: 720, y: 160}   # layered bedrock
+  - {id: easy/0331MR0013420050301047E01_DXXX, x: 560, y: 320}   # rover trace (model gets it right)

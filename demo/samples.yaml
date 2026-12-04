@@ -1,0 +1,21 @@
+# Curated test-split images for the gallery (picked by label content, see comments).
+# Rock-heavy picks: same class mix as the original picks, but the Lovász DINOv2 model gets the rocks right.
+samples:
+  - id: hard/1354ML0065700000600567E01_DXXX     # five classes in one crop
+    title: Mixed terrain
+  - id: hard/1434MR0070880040702718E01_DXXX     # diverse, hard subset
+    title: Hard scene
+  - id: easy/0440ML0018000040201743E01_DXXX     # rover leg on sand/bedrock/rocks (no test image has trace + rover); rover IoU 0.94
+    title: Rover and terrain
+  - id: easy/0046ML0002120000102098E01_DXXX     # rock + bit of bedrock; rock IoU 1.00
+    title: Rock field
+  - id: easy/0419MR0017190000302402E01_DXXX     # rocks + bedrock on soil; big rocks correct (rock IoU 0.48)
+    title: Scattered rocks
+  - id: hard/0111MR0006870590200481E01_DXXX     # trace + bedrock + a rock; trace IoU 0.94, rock IoU 0.94
+    title: Wheel tracks
+  - id: easy/0084MR0003720000104110E01_DXXX     # most hole pixels (drill hole)
+    title: Drill hole
+  - id: hard/0733MR0031450050403069E01_DXXX     # sand
+    title: Sand ripples
+  - id: hard/1450MR0071820040703165E01_DXXX     # sky above the horizon
+    title: Horizon
